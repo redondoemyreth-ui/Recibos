@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Recibos de Pago - Universidad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .receipt-paper {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .form-input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .receipt-header {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+        }
+        
+        .currency-input {
+            position: relative;
+        }
+        
+        .currency-symbol {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6b7280;
+            font-weight: 500;
+        }
+        
+        .currency-input input {
+            padding-left: 2.5rem;
+        }
+        
+        @media print {
+            body {
+                background: white !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .receipt-container {
+                box-shadow: none !important;
+                border: 1px solid #ddd !important;
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .number-animation {
+            transition: all 0.3s ease;
+        }
+        
+        .receipt-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .university-logo {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: white;
+            padding: 4px;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen py-8">
+    <div class="container mx-auto px-4 max-w-6xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">Generador de Recibos de Pago - Universidad</h1>
+            <p class="text-gray-600">Crea recibos de pago universitarios profesionales de manera rápida y sencilla</p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Formulario -->
+            <div class="bg-white rounded-lg shadow-lg p-6 no-print">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6 flex items-center">
+                    <svg class="w-6 h-6 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Datos del Recibo
+                </h2>
+
+                <form id="receiptForm" class="space-y-4" autocomplete="off">
+                    <!-- Número de Recibo -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Número de Recibo</label>
+                        <input type="text" id="receiptNumber" class="w-full p-3 border border-gray-300 rounded-lg form-input" placeholder="001-2024" required>
+                    </div>
+
+                    <!-- Fecha -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Fecha</label>
+                        <input type="date" id="receiptDate" class="w-full p-3 border border-gray-300 rounded-lg form-input" required>
+                    </div>
+
+                    <!-- Datos de la Universidad -->
+                    <div class="border-t pt-4">
+                        <h3 class="text-lg font-medium text-gray-800 mb-3">Datos de la Universidad</h3>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Logo de la Universidad (URL)</label>
+                            <input type="url" id="universityLogo" class="w-full p-3 border border-gray-300 rounded-lg form-input" placeholder="https://ejemplo.com/logo.png">
+                            <p class="text-xs text-gray-500 mt-1">Opcional: URL del logo de la universidad</p>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nombre de la Universidad</label>
+                                <input type="text" id="issuerName" class="w-full p-3 border border-gray-300 rounded-lg form-input" placeholder="Universidad Nacional de México" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">RFC</label>
+                                <input type="text" id="issuerID" class="w-full p-3 border border-gray-300 rounded-lg form-input" placeholder="UNM123456789">
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Dirección</label>
+                            <input type="text" id="issuerAddress" class="w-full p-3 border border-gray-300 rounded-lg form-input" placeholder="Dirección completa de la universidad">
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Teléfono</label>
+                                <input type="tel" id="issuerPhone" class="w-full p-3 border border-gray-300 rounded-lg form-input" placeholder="+52 55 1234 5678">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" id="issuerEmail" class="w-full p-3 border border-gray-300 rounded-lg form-input" placeholder="pagos@universidad.edu.mx">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Datos del Estudiante -->
+                    <div class="border-t pt-4">
+                        <h3 class="text-lg font-medium text-gray-800 mb-3">Datos del Estudiante</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Nombre Completo</label>
+                                <input type="text" id="clientName" class="w-full p-3 border border-gray-300 rounded-lg form-input" placeholder="Nombre del estudiante" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Matrícula</label>
+                                <input type="text" id="clientID" class="w-full p-3 border border-gray-300 rounded-lg form-input" placeholder="20241234567">
+                            </div>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Carrera</label>
+                                <input type="text" id="clientCareer" class="w-full p-3 border border-gray-300 rounded-lg form-input" placeholder="Ingeniería en Sistemas">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Semestre</label>
+                                <select id="clientSemester" class="w-full p-3 border border-gray-300 rounded-lg form-input">
+                                    <option value="">Seleccionar semestre</option>
+                                    <option value="1">1° Semestre</option>
+                                    <option value="2">2° Semestre</option>
+                                    <option value="3">3° Semestre</option>
+                                    <option value="4">4° Semestre</option>
+                                    <option value="5">5° Semestre</option>
+                                    <option value="6">6° Semestre</option>
+                                    <option value="7">7° Semestre</option>
+                                    <option value="8">8° Semestre</option>
+                                    <option value="9">9° Semestre</option>
+                                    <option value="10">10° Semestre</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detalles del Pago -->
+                    <div class="border-t pt-4">
+                        <h3 class="text-lg font-medium text-gray-800 mb-3">Detalles del Pago</h3>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Concepto</label>
+                            <select id="concept" class="w-full p-3 border border-gray-300 rounded-lg form-input mb-2" required>
+                                <option value="">Seleccionar concepto</option>
+                                <option value="Colegiatura">Colegiatura</option>
+                                <option value="Inscripción">Inscripción</option>
+                                <option value="Reinscripción">Reinscripción</option>
+                                <option value="Examen extraordinario">Examen extraordinario</option>
+                                <option value="Titulación">Titulación</option>
+                                <option value="Certificado de estudios">Certificado de estudios</option>
+                                <option value="Constancia de estudios">Constancia de estudios</option>
+                                <option value="Credencial estudiantil">Credencial estudiantil</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                            <textarea id="conceptDetails" rows="2" class="w-full p-3 border border-gray-300 rounded-lg form-input" placeholder="Detalles adicionales del concepto (opcional)"></textarea>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4 mt-4">
+                            <div class="currency-input">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Monto</label>
+                                <span class="currency-symbol">$</span>
+                                <input type="number" id="amount" step="0.01" min="0" class="w-full p-3 border border-gray-300 rounded-lg form-input" placeholder="0.00" required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Método de Pago</label>
+                                <select id="paymentMethod" class="w-full p-3 border border-gray-300 rounded-lg form-input">
+                                    <option value="efectivo">Efectivo</option>
+                                    <option value="transferencia">Transferencia Bancaria</option>
+                                    <option value="tarjeta">Tarjeta de Crédito/Débito</option>
+                                    <option value="cheque">Cheque</option>
+                                    <option value="oxxo">OXXO</option>
+                                    <option value="spei">SPEI</option>
+                                    <option value="otro">Otro</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Observaciones -->
+                    <div class="border-t pt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Observaciones (Opcional)</label>
+                        <textarea id="observations" rows="2" class="w-full p-3 border border-gray-300 rounded-lg form-input" placeholder="Observaciones adicionales"></textarea>
+                    </div>
+
+                    <!-- Botones -->
+                    <div class="flex gap-4 pt-4">
+                        <button type="submit" class="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition duration-200 flex items-center justify-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                            </svg>
+                            Generar Recibo
+                        </button>
+                        <button type="button" onclick="clearForm()" class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition duration-200">
+                            Limpiar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Vista Previa del Recibo -->
+            <div class="lg:sticky lg:top-8">
+                <div id="receiptPreview" class="receipt-paper receipt-container rounded-lg shadow-lg p-8 fade-in">
+                    <!-- Aquí se mostrará el recibo generado -->
+                    <div class="text-gray-400 text-center">Llena el formulario para ver la vista previa del recibo...</div>
+                </div>
+                <div class="flex gap-2 mt-4 no-print">
+                    <button onclick="window.print()" class="flex-1 bg-amber-500 text-white py-2 px-4 rounded-lg font-medium hover:bg-amber-600 transition duration-200">
+                        Imprimir Recibo
+                    </button>
+                    <button onclick="downloadReceipt()" class="flex-1 bg-gray-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-gray-700 transition duration-200">
+                        Descargar PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Actualiza la vista previa del recibo dinámicamente
+        function updateReceiptPreview() {
+            const receiptNumber = document.getElementById('receiptNumber').value;
+            const receiptDate = document.getElementById('receiptDate').value;
+            const universityLogo = document.getElementById('universityLogo').value;
+            const issuerName = document.getElementById('issuerName').value;
+            const issuerID = document.getElementById('issuerID').value;
+            const issuerAddress = document.getElementById('issuerAddress').value;
+            const issuerPhone = document.getElementById('issuerPhone').value;
+            const issuerEmail = document.getElementById('issuerEmail').value;
+            const clientName = document.getElementById('clientName').value;
+            const clientID = document.getElementById('clientID').value;
+            const clientCareer = document.getElementById('clientCareer').value;
+            const clientSemester = document.getElementById('clientSemester').value;
+            const concept = document.getElementById('concept').value;
+            const conceptDetails = document.getElementById('conceptDetails').value;
+            const amount = document.getElementById('amount').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const observations = document.getElementById('observations').value;
+
+            const semesterLabel = clientSemester ? `${clientSemester}°` : '';
+
+            let receiptHTML = `
+                <div class="receipt-header rounded-lg p-6 mb-6 flex items-center gap-4 text-white">
+                    ${universityLogo ? `<img src="${universityLogo}" alt="Logo Universidad" class="university-logo">` : `<div class="receipt-logo">UNI</div>`}
+                    <div>
+                        <div class="text-2xl font-bold">${issuerName || 'Nombre de Universidad'}</div>
+                        <div class="text-sm font-medium">${issuerAddress || ''}</div>
+                        <div class="text-xs">${issuerPhone || ''} ${issuerEmail ? `| ${issuerEmail}` : ''}</div>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <div class="font-bold text-base text-gray-700">Recibo #${receiptNumber || '---'}</div>
+                        <div class="text-xs text-gray-500">${receiptDate ? (new Date(receiptDate)).toLocaleDateString('es-MX') : ''}</div>
+                    </div>
+                    <div class="text-xs text-gray-500 font-medium text-right">
+                        ${issuerID ? `RFC: ${issuerID}` : ''}
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <div class="font-semibold text-gray-700 mb-1">Estudiante</div>
+                    <div class="text-gray-800">${clientName || '---'} <span class="text-gray-400">${clientID ? `| Matrícula: ${clientID}` : ''}</span></div>
+                    <div class="text-gray-600 text-sm">${clientCareer || ''} ${semesterLabel ? `| ${semesterLabel} Semestre` : ''}</div>
+                </div>
+                <div class="my-4 border-t pt-4">
+                    <div class="font-semibold text-gray-700 mb-1">Concepto</div>
+                    <div class="text-gray-800">${concept || '---'}</div>
+                    ${conceptDetails ? `<div class="text-sm text-gray-600">${conceptDetails}</div>` : ''}
+                </div>
+                <div class="my-4 border-t pt-4 flex flex-wrap gap-8">
+                    <div>
+                        <div class="font-semibold text-gray-700 mb-1">Monto</div>
+                        <div class="text-2xl font-bold text-amber-600 number-animation">$${amount ? parseFloat(amount).toLocaleString('es-MX', {style:'decimal',minimumFractionDigits:2}) : '0.00'} <span class="text-base font-normal text-gray-500">MXN</span></div>
+                    </div>
+                    <div>
+                        <div class="font-semibold text-gray-700 mb-1">Método de Pago</div>
+                        <div class="text-gray-800 capitalize">${paymentMethod || '---'}</div>
+                    </div>
+                </div>
+                ${observations ? `<div class="my-4 border-t pt-4"><div class="font-semibold text-gray-700 mb-1">Observaciones</div><div class="text-gray-600 text-sm">${observations}</div></div>` : ''}
+                <div class="my-4 border-t pt-4 text-xs text-gray-400 text-right">
+                    Generado el ${(new Date()).toLocaleString('es-MX')} | Recibo digital sin validez fiscal
+                </div>
+            `;
+            document.getElementById('receiptPreview').innerHTML = receiptHTML;
+        }
+
+        // Limpiar formulario y vista previa
+        function clearForm() {
+            document.getElementById('receiptForm').reset();
+            document.getElementById('receiptPreview').innerHTML = `<div class="text-gray-400 text-center">Llena el formulario para ver la vista previa del recibo...</div>`;
+        }
+
+        // Descargar recibo como PDF usando print-to-PDF
+        function downloadReceipt() {
+            window.print();
+        }
+
+        // Actualiza la vista previa al cambiar cualquier input
+        Array.from(document.querySelectorAll('#receiptForm input, #receiptForm select, #receiptForm textarea')).forEach(el => {
+            el.addEventListener('input', updateReceiptPreview);
+            el.addEventListener('change', updateReceiptPreview);
+        });
+
+        // Genera la vista previa al enviar el formulario (sin recargar)
+        document.getElementById('receiptForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            updateReceiptPreview();
+            window.scrollTo({top: document.getElementById('receiptPreview').offsetTop - 16, behavior: 'smooth'});
+        });
+
+        // Inicializa vista previa
+        updateReceiptPreview();
+    </script>
+</body>
+</html>
